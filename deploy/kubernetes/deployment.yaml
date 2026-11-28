@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-pilot-java-pg-20261128
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-pilot-java-pg-20261128
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: c4ee39e3-de42-4328-ad43-1b5b75ccf02b
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: b1664a51706eacda75e5640fe9fe88da4261539a7839c420f50bddc82c88f6df
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        fsGroup: 10001
+      containers:
+      - name: ba-pilot-java-pg-20261128
+        image: ghcr.io/damibegud/ba-pilot-java-postgres:c48f61ce2fabbefc835f0a098e3c2fe304ae6272
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8316
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-pilot-java-pg-20261128-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: ba-pilot-java-pg-20261128
+              key: DATABASE_URL
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ba-pilot-java-pg-20261128
+              key: API_TOKEN
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        startupProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          failureThreshold: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: runtime-tmp
+          mountPath: /tmp
+      volumes:
+      - name: runtime-tmp
+        emptyDir:
+          sizeLimit: 64Mi

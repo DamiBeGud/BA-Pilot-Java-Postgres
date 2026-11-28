@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ba-pilot-java-pg-20261128-config
+  namespace: deployflow-test
+  labels:
+    app.kubernetes.io/name: ba-pilot-java-pg-20261128
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: c4ee39e3-de42-4328-ad43-1b5b75ccf02b
+data:
+  PORT: '8316'
+  HOST: 0.0.0.0
+  SERVER_PORT: '8316'
